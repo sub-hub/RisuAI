@@ -102,6 +102,7 @@
 
         const reloadPointerMap = get(ReloadChatPointer);
 
+        const entries = [];
         for(let i=loadStart ; i >= loadEnd; i--){
             if(i < 0) break; // Prevent out of bounds
             const message = messages[i];
@@ -112,9 +113,29 @@
             // What Chat only reads at mount; a change here needs a remount, not an in-place update.
             // role also decides the name, icon and portrait it shows (setChatRole can change it).
             const shapeKey = (message.chatId ?? '') + i.toString() + message.role + messageLargePortrait.toString() + message.disabled?.toString() + reloadPointer.toString();
-            let hashd = hashMessageData + shapeKey;
-            const currentHash = hashCode(hashd);
+            const currentHash = hashCode(hashMessageData + shapeKey);
             currentHashes.add(currentHash);
+            entries.push({ i, message, messageLargePortrait, activeStreamingMessage, shapeKey, currentHash });
+        }
+
+        // A focused element inside a message that is about to be replaced (e.g. a hidden input that a
+        // module's <label> focused) makes Chrome's scroll anchoring jump to another part of the chat
+        // once the new message is inserted. Drop the focus before any insertion; it would end up on
+        // <body> anyway when the old message is removed.
+        let focusChecked = false;
+        const releaseFocusLeavingChat = () => {
+            if(focusChecked) return;
+            focusChecked = true;
+            const focused = document.activeElement;
+            if(!(focused instanceof HTMLElement) || !chatBody.contains(focused)) return;
+            const container = focused.closest('.chat-message-container');
+            const containerHash = Number(container?.getAttribute('x-hashed'));
+            if(container && !currentHashes.has(containerHash)){
+                focused.blur();
+            }
+        };
+
+        for(const { i, message, messageLargePortrait, activeStreamingMessage, shapeKey, currentHash } of entries){
             let updatedInPlace = false;
             if(!hashes.has(currentHash)
                 && streamTarget
@@ -143,6 +164,7 @@
                 if(isStreaming && i === messages.length - 1){
                     streamTarget = { roomId, index: i, hash: currentHash, shapeKey };
                 }
+                releaseFocusLeavingChat();
                 const b = document.createElement('div');
                 b.setAttribute('x-hashed', currentHash.toString());
                 b.classList.add('chat-message-container');

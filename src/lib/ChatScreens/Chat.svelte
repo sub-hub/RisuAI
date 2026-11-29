@@ -308,11 +308,31 @@
         updateDisplayedMessage()
     });
 
+    // reloadChat / reloadDisplay re-create the body below ({#key}). If the focus is inside it (e.g. on a
+    // hidden input that a module's <label> focused), removing the focused element makes Chrome's scroll
+    // anchoring jump to another part of the chat, so drop the focus before the body is re-created.
+    // It would end up on <body> anyway once the element is gone. Store subscribers run synchronously
+    // when the pointer changes, before Svelte updates the DOM; an $effect.pre runs too late here.
+    function releaseFocusInBody(){
+        const focused = document.activeElement
+        if(bodyRoot && focused instanceof HTMLElement && bodyRoot.contains(focused)){
+            focused.blur()
+        }
+    }
+
     const unsubscribers:Unsubscriber[] = []
 
     onMount(()=>{
         unsubscribers.push(ReloadGUIPointer.subscribe((v) => {
+            releaseFocusInBody()
             updateDisplayedMessage()
+        }))
+        let lastChatReloadPointer = $ReloadChatPointer[idx]
+        unsubscribers.push(ReloadChatPointer.subscribe((v) => {
+            if(v[idx] !== lastChatReloadPointer){
+                lastChatReloadPointer = v[idx]
+                releaseFocusInBody()
+            }
         }))
     })
 
