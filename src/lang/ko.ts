@@ -1592,4 +1592,6 @@ export const languageKorean = {
     cleanUnusedAssetsNoPreview: "미리보기 불가",
     cleanUnusedAssetsRemoving: "사용하지 않는 에셋을 삭제하는 중...",
     cleanUnusedAssetsDone: (count: number, failed: number) => `사용하지 않는 에셋 파일 ${count}개를 삭제했습니다.` + (failed > 0 ? ` ${failed}개는 삭제하지 못했습니다.` : ''),
+    confirmOnLeave: "페이지를 나갈 때 확인 (뒤로가기 포함)",
+    confirmLeavePage: "이 페이지에서 나가시겠습니까?",
 } satisfies DeepPartial<typeof import('./en').languageEnglish>
