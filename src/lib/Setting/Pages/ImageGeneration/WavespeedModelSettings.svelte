@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { language } from 'src/lang';
     import { DBState } from 'src/ts/stores.svelte';
     import { globalFetch } from 'src/ts/globalApi.svelte';
     import { alertError, alertNormal } from 'src/ts/alert';
@@ -167,7 +168,7 @@
   marginBottom
 />
 <SelectInput className="mb-4" bind:value={DBState.db.wavespeedImage.model} onchange={handleModelChange}>
-    <OptionInput value="" >Select a model...</OptionInput>
+    <OptionInput value="" >{language.selectAModel}</OptionInput>
     {#if wavespeedModels.length > 0}
         {#each getFilteredModels() as model}
             <OptionInput value={model.model_id}>
@@ -219,10 +220,10 @@
         <AssetImageUpload config="wavespeedImage" imageKey="reference_image" base64Key="reference_base64image" />
     {/if}
     {#if DBState.db.wavespeedImage.reference_mode === 'character'}
-        <span class="text-textcolor2 text-xs mb-2 block">Use the character's default image.</span>
+        <span class="text-textcolor2 text-xs mb-2 block">{language.useCharacterDefaultImage}</span>
     {/if}
 {:else}
     <span class="text-textcolor2 text-xs mb-2 block">
-        Model does not support image input. Or refresh model list to update model status.
+        {language.modelImageInputUnsupported}
     </span>
 {/if}

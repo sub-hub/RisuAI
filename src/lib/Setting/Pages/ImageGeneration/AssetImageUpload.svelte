@@ -3,6 +3,7 @@
     import { selectSingleFile } from 'src/ts/util';
     import { saveAsset } from 'src/ts/globalApi.svelte';
     import { getCharImage } from 'src/ts/characters';
+    import { language } from 'src/lang';
 
     interface Props {
         /** Database object holding the image fields */
@@ -12,10 +13,14 @@
         /** Field that stores the same image as base64 for the request */
         base64Key: string;
         note?: string;
+        /** language key for the note */
+        noteKey?: string;
         noteClass?: string;
     }
 
-    let { config, imageKey, base64Key, note, noteClass = '' }: Props = $props();
+    let { config, imageKey, base64Key, note, noteKey, noteClass = '' }: Props = $props();
+
+    let noteText = $derived(noteKey ? ((language as any)[noteKey] ?? note) : note);
 
     let target = $derived(DBState.db[config] as Record<string, any>);
 </script>
@@ -61,6 +66,6 @@
         </button>
     {/if}
 </div>
-{#if note}
-    <span class="text-textcolor2 text-xs block {noteClass}">{note}</span>
+{#if noteText}
+    <span class="text-textcolor2 text-xs block {noteClass}">{noteText}</span>
 {/if}
