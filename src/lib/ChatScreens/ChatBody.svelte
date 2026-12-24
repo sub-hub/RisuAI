@@ -23,6 +23,7 @@
         bodyRoot?: HTMLElement|null
         isStreaming?: boolean
         modelShortName: string
+        loadImagesNow?: boolean
         renderRawStreaming?: boolean
         rawStreamingText?: string
     }
@@ -40,6 +41,7 @@
         bodyRoot,
         isStreaming = false,
         modelShortName = '',
+        loadImagesNow = false,
         renderRawStreaming = false,
         rawStreamingText = '',
     }: Props =  $props()
@@ -184,6 +186,11 @@
     }
 
     const checkImg = () => {
+        if(loadImagesNow){
+            bodyRoot?.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => {
+                img.loading = 'eager'
+            })
+        }
         if(!DBState.db.newImageHandlingBeta || !bodyRoot){
             return
         }
