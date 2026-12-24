@@ -9,10 +9,11 @@
     import { runTrigger } from 'src/ts/process/triggers'
     import { sayTTS } from "src/ts/process/tts"
     import { DBState, ReloadChatPointer, CurrentTriggerIdStore, popupStore } from 'src/ts/stores.svelte'
+    import { doingChat } from "src/ts/process/index.svelte"
     import { ConnectionOpenStore } from "src/ts/sync/multiuser"
     import { capitalize, getUserIcon, getUserName, sleep } from "src/ts/util"
     import { onDestroy, onMount, untrack } from "svelte"
-    import { type Unsubscriber } from "svelte/store"
+    import { get, type Unsubscriber } from "svelte/store"
     import { v4 as uuidv4, v4 } from 'uuid'
     import { language } from "../../lang"
     import { alertClear, alertConfirm, alertInput, alertNormal, alertRequestData, alertWait } from "../../ts/alert"
@@ -106,6 +107,9 @@
     let translationViewControlsDisabled = $derived(editMode || editTranslationMode || loadingTranslationEdit)
     let originalEditControlDisabled = $derived(editTranslationMode || loadingTranslationEdit)
     let translationEditControlDisabled = $derived(editMode || loadingTranslationEdit)
+    // The reply being generated. Its lazy images would not load while the tab is in the background,
+    // and would push the text away when they load on return.
+    const loadImagesNow = untrack(() => role === 'char' && idx >= 0 && idx === totalLength - 1 && get(doingChat))
 
     export function updateStreamingDisplay(state: {
         isOptimizedStreamingMessage: boolean
@@ -661,6 +665,7 @@
                         messageGenerationInfo ? getModelInfo(messageGenerationInfo?.model).shortName : ''
                     }
                     role={role ?? null}
+                    {loadImagesNow}
                     bind:translated={translated}
                     bind:translating={translating}
                     bind:retranslate={retranslate}
